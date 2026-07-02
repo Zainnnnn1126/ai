@@ -25,7 +25,6 @@ export default clerkMiddleware(async (auth, req) => {
   // If user tries to access protected route without auth, redirect to sign-in
   if (isProtectedRoute(req)) {
     if (!userId) {
-      // Redirect to sign-in
       return NextResponse.redirect(new URL("/sign-in", req.url));
     }
   }
@@ -51,4 +50,3 @@ export const config = {
     "/(api|trpc)(.*)",
   ],
 };
-
