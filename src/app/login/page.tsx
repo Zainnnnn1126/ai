@@ -151,17 +151,20 @@ export default function LoginPage() {
                 Pick a pre-seeded persona to jump straight into their console.
               </p>
               <div className="mt-3 space-y-2">
-                {accounts.map((a) => (
+                {accounts.map((a) => {
+                  const phone = a.phone;
+                  const canClick = !!phone;
+                  return (
                   <button
                     key={a.id}
-                    onClick={() => handleDemoClick(a.phone)}
-                    disabled={loading}
-                    className="group flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left hover:border-indigo-300 hover:bg-indigo-50/40"
+                    onClick={() => { if (phone) handleDemoClick(phone); }}
+                    disabled={loading || !canClick}
+                    className="group flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div>
                       <div className="text-sm font-semibold text-slate-900">{a.name}</div>
                       <div className="text-[11px] text-slate-500">
-                        {a.phone}
+                        {a.phone || a.email || "No contact"}
                         {a.merchantName ? ` · ${a.merchantName}` : ""}
                         {a.merchantKycStatus && a.merchantKycStatus !== "APPROVED" && (
                           <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
@@ -182,7 +185,8 @@ export default function LoginPage() {
                       {a.role === "ADMIN" ? "Admin" : a.role === "VENDOR_OWNER" ? "Owner" : "Clerk"}
                     </span>
                   </button>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
