@@ -164,7 +164,7 @@ export default function LoginPage() {
                     <div>
                       <div className="text-sm font-semibold text-slate-900">{a.name}</div>
                       <div className="text-[11px] text-slate-500">
-                        {a.phone || a.email || "No contact"}
+                        {a.phone || "No contact"}
                         {a.merchantName ? ` · ${a.merchantName}` : ""}
                         {a.merchantKycStatus && a.merchantKycStatus !== "APPROVED" && (
                           <span className="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700">
