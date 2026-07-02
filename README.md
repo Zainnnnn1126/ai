@@ -82,6 +82,23 @@ npx drizzle-kit push
 npm run dev
 ```
 
+## 🔐 Production Setup with Clerk + Neon
+
+For a **production-ready** deployment with real authentication and database:
+
+**📖 See [SETUP_CLERK_NEON.md](./SETUP_CLERK_NEON.md) for comprehensive setup instructions:**
+- ✅ Set up Neon PostgreSQL database
+- ✅ Configure Clerk authentication
+- ✅ Disable demo data seeding
+- ✅ Deploy to Vercel or your hosting provider
+
+**Quick checklist:**
+- Create Neon project and get connection string
+- Create Clerk application and get API keys
+- Add environment variables to `.env.local`
+- Run `npm run db:push` to create tables
+- Deploy with CI/CD pipeline
+
 ## 🌐 Deploy to Vercel
 
 1. Push this repo to GitHub

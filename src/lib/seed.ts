@@ -40,6 +40,11 @@ function money(n: number) {
 }
 
 export async function seedIfEmpty() {
+  // Don't seed demo data in production
+  if (process.env.NODE_ENV === "production") {
+    return;
+  }
+
   const [count] = await db.select({ count: sql<number>`count(*)::int` }).from(merchants);
   if ((count?.count ?? 0) > 0) return;
 
