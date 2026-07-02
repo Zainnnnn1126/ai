@@ -49,7 +49,8 @@ export default function LoginPage() {
     router.push(res.redirect);
   }
 
-  async function handleDemoClick(p: string) {
+  async function handleDemoClick(p: string | null) {
+    if (!p) return; // Skip if no phone
     setError(null);
     setLoading(true);
     const res = await impersonateDemo(p);
@@ -151,14 +152,11 @@ export default function LoginPage() {
                 Pick a pre-seeded persona to jump straight into their console.
               </p>
               <div className="mt-3 space-y-2">
-                {accounts.map((a) => {
-                  const phone = a.phone;
-                  const canClick = !!phone;
-                  return (
+                {accounts.map((a) => (
                   <button
                     key={a.id}
-                    onClick={() => { if (phone) handleDemoClick(phone); }}
-                    disabled={loading || !canClick}
+                    onClick={() => handleDemoClick(a.phone)}
+                    disabled={loading || !a.phone}
                     className="group flex w-full items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-left hover:border-indigo-300 hover:bg-indigo-50/40 disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <div>
@@ -185,8 +183,7 @@ export default function LoginPage() {
                       {a.role === "ADMIN" ? "Admin" : a.role === "VENDOR_OWNER" ? "Owner" : "Clerk"}
                     </span>
                   </button>
-                  );
-                })}
+                ))}
               </div>
             </div>
           )}
