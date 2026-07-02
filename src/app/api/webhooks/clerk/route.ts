@@ -1,5 +1,6 @@
 import { Webhook } from 'svix';
 import { headers } from 'next/headers';
+import { eq } from 'drizzle-orm';
 import { db } from '@/db';
 import { users } from '@/db/schema';
 
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
         const existing = await db
           .select()
           .from(users)
-          .where(users.id === id);
+          .where(eq(users.id, id));
 
         if (existing.length === 0) {
           // Create new user
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
             email,
             phone,
           })
-          .where(users.id === id);
+          .where(eq(users.id, id));
 
         console.log(`✓ User updated: ${id}`);
       } catch (dbError) {
