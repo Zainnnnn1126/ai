@@ -1,3 +1,4 @@
+import {ClerkProvider} from "@clerk/nextjs";
 import type { Metadata } from "next";
 import "./globals.css";
 import { TopNav } from "@/components/TopNav";
@@ -12,11 +13,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className="min-h-screen">
-        <TopNav />
-        <main className="pb-16">{children}</main>
-        <footer className="border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-500">
+        <ClerkProvider>
+          <TopNav />
+          <main className="pb-16">{children}</main>
+          <footer className="border-t border-slate-200 bg-white/70 py-6 text-center text-xs text-slate-500">
           © 2026 OmniShelf AI · Built with Next.js, Drizzle ORM, PostgreSQL · Multi-tenant B2B2C
-        </footer>
+          </footer>
+        </ClerkProvider>
       </body>
     </html>
   );
