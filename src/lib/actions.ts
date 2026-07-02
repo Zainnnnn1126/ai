@@ -37,6 +37,7 @@ import {
 } from "@/lib/auth";
 import { seedIfEmpty } from "@/lib/seed";
 import { randomUUID } from "node:crypto";
+import { auth as clerkAuth, clerkClient } from "@clerk/nextjs/server";
 
 // ---------------------------------------------------------
 // Ensure seed runs on first request (cheap check)
@@ -70,6 +71,17 @@ export async function verifyAndLogin(phone: string, otp: string) {
 }
 
 export async function logout() {
+  // Clear Clerk session (primary auth)
+  try {
+    const { sessionId } = await clerkAuth();
+    if (sessionId) {
+      const client = await clerkClient();
+      await client.sessions.revokeSession(sessionId);
+    }
+  } catch {
+    // Ignore Clerk errors — still clear local session
+  }
+  // Clear local session (legacy fallback)
   await clearSession();
 }
 
