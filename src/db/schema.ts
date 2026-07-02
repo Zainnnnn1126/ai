@@ -69,17 +69,21 @@ export const merchants = pgTable(
 export const users = pgTable(
   "users",
   {
-    id: text("id").primaryKey(),
+    id: text("id").primaryKey(), // Clerk user ID (e.g., user_xxxxx)
     name: text("name").notNull(),
-    phone: text("phone").notNull().unique(),
-    role: userRoleEnum("role").notNull(),
+    email: text("email").unique(), // Email for email signups
+    phone: text("phone").unique(), // Phone for phone signups (now optional)
+    role: userRoleEnum("role").notNull().default("VENDOR_CLERK"),
     merchantId: text("merchant_id").references(() => merchants.id),
     accessLevel: staffAccessEnum("staff_access").default("FULL"),
     passkeyEnabled: boolean("passkey_enabled").notNull().default(false),
     lastLogin: timestamp("last_login"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
-  (t) => [index("users_phone_idx").on(t.phone)]
+  (t) => [
+    index("users_email_idx").on(t.email),
+    index("users_phone_idx").on(t.phone),
+  ]
 );
 
 // ---------- Products (dual domain) ----------

@@ -10,7 +10,8 @@ const SESSION_COOKIE = "omnishelf_session";
 export type SessionUser = {
   id: string;
   name: string;
-  phone: string;
+  phone: string | null; // Now optional (users can sign up with email)
+  email?: string | null; // Email for email signups
   role: "ADMIN" | "VENDOR_OWNER" | "VENDOR_CLERK";
   merchantId: string | null;
   accessLevel: "SCAN_ONLY" | "BILLING" | "FULL" | null;
