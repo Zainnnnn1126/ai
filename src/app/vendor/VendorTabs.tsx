@@ -39,7 +39,7 @@ type Prediction = {
 type Staff = {
   id: string;
   name: string;
-  phone: string;
+  phone: string | null;
   role: string;
   accessLevel: string | null;
   passkeyEnabled: boolean;
