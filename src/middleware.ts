@@ -9,12 +9,14 @@ const isPublicRoute = createRouteMatcher([
   "/login",
   "/api/health(.*)",
   "/api/public(.*)",
+  "/api/webhooks(.*)",
 ]);
 
 // Define protected routes (require authentication)
 const isProtectedRoute = createRouteMatcher([
   "/admin(.*)",
   "/vendor(.*)",
+  "/onboarding(.*)",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {
@@ -49,3 +51,4 @@ export const config = {
     "/(api|trpc)(.*)",
   ],
 };
+
