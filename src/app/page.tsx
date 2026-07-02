@@ -1,6 +1,15 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { auth } from "@clerk/nextjs/server";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { userId } = await auth();
+  
+  // If user is authenticated, redirect to marketplace
+  if (userId) {
+    redirect("/marketplace");
+  }
+
   return (
     <div>
       {/* Hero */}
