@@ -1,13 +1,37 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
+import { db } from "@/db";
+import { users, merchants } from "@/db/schema";
+import { eq } from "drizzle-orm";
 
 export default async function HomePage() {
   const { userId } = await auth();
-  
-  // If user is authenticated, redirect to marketplace
+
+  // If user is authenticated, route based on merchant onboarding/KYC status
   if (userId) {
-    redirect("/marketplace");
+    const [u] = await db
+      .select({
+        id: users.id,
+        merchantId: users.merchantId,
+        kycStatus: merchants.kycStatus,
+      })
+      .from(users)
+      .leftJoin(merchants, eq(users.merchantId, merchants.id))
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    // No merchant yet → onboarding
+    if (!u?.merchantId || !u?.kycStatus) {
+      redirect("/onboarding");
+    }
+
+    // Approved merchant → marketplace, otherwise keep them in onboarding
+    if (u.kycStatus === "APPROVED") {
+      redirect("/marketplace");
+    }
+
+    redirect("/onboarding");
   }
 
   return (
