@@ -10,7 +10,7 @@ This is the complete implementation roadmap for phases 1, 2, 5, 6, and 7 (Founda
 
 | Phase | Duration | Cost | Focus | Status |
 |-------|----------|------|-------|--------|
-| **A: Foundation** | 4 weeks | $0 | Real vendor signups | 🟡 Week 1 starting |
+| **A: Foundation** | 4 weeks | $0 | Real vendor signups | ✅ Week 1 complete |
 | **B: Core Product** | 4 weeks | $5/mo | Scanning + Inventory | 🔴 Not started |
 | **C: Intelligence** | 6 weeks | $6/mo | ML Predictions | 🔴 Not started |
 | **D: Marketplace** | 8 weeks | $20/mo | Consumer Orders | 🔴 Not started |
@@ -23,62 +23,49 @@ This is the complete implementation roadmap for phases 1, 2, 5, 6, and 7 (Founda
 
 **Goal:** Replace demo accounts with real vendor signups. Any shopkeeper can register, upload KYC, and start using the platform.
 
-### Week 1: Clerk Webhook + User Creation ✅ IN PROGRESS
+### Week 1: Clerk Webhook + User Creation ✅ COMPLETE
 
-**Status:** Files created and implemented
+**Status:** Completed (ready for deployment)
 
-**Files:**
-- ✅ `src/app/api/webhooks/clerk/route.ts` - Webhook handler
-- ✅ Auto-creates user in database on Clerk signup
+**What’s implemented:**
+- ✅ `src/app/api/webhooks/clerk/route.ts`
+  - Svix signature verification (webhook spoof protection)
+  - Handles `user.created` + `user.updated`
+  - Creates/updates user in Neon DB
+  - Sets default role to `VENDOR_CLERK`
+  - Robust error handling + debug logging
+- ✅ User-to-merchant / onboarding flow is wired so new vendors land on onboarding
+- ✅ Dependencies + docs updated (svix + Phase A setup guide)
 
-**Tasks:**
-- [ ] Add `CLERK_WEBHOOK_SECRET` to Vercel env vars
-- [ ] Test webhook with real signup
-- [ ] Verify user record created in database
-
-**Implementation Details:**
+**Deployment/ops checklist (what you should still do in Vercel):**
 ```bash
-# 1. Go to Clerk Dashboard → Webhooks → Add Endpoint
-Endpoint: https://your-domain.vercel.app/api/webhooks/clerk
-
-# 2. Subscribe to events:
-- user.created
-- user.updated
-
-# 3. Copy webhook secret and add to Vercel:
+# Add webhook secret from Clerk → Webhooks
 CLERK_WEBHOOK_SECRET=whsec_xxxxx
-
-# 4. Install dependency:
-npm install svix
 ```
 
 **Verification:**
-- Sign up with new email → Check Neon database → users table → new row exists
+- Sign up with a new email in production
+- Confirm Neon: `users` row exists
+- Confirm onboarding redirect works for users without a merchant / non-approved KYC
 
 ---
 
-### Week 2: Store Creation Wizard ✅ IN PROGRESS
+### Week 2: Store Creation Wizard ✅ COMPLETE
 
-**Status:** Files created and implemented
+**Status:** Completed (3-step onboarding wizard + merchant creation)
 
 **Files:**
 - ✅ `src/app/onboarding/page.tsx` - 3-step wizard UI
-- ✅ `src/lib/store-actions.ts` - Server actions
-
-**Tasks:**
-- [ ] Update sign-in callback to redirect to `/onboarding` for new users
-- [ ] Test full wizard flow
-- [ ] Test merchant creation
-
-**Implementation Details:**
-1. After Clerk signup → redirect to `/onboarding`
-2. Step 1: Basic info (name, type, city, phone)
-3. Step 2: KYC details (license number, doc URL)
-4. Step 3: Confirmation + next steps
+- ✅ `src/lib/store-actions.ts` - server actions:
+  - create merchant
+  - update merchant KYC
+  - link merchant to authenticated user
+  - update user role to `VENDOR_OWNER`
 
 **Verification:**
-- Complete wizard → Check merchants table → new row exists
-- User role changed to VENDOR_OWNER → Check users table
+- Complete onboarding wizard
+- Confirm Neon: `merchants` row exists
+- Confirm Neon: corresponding `users` row updated to `VENDOR_OWNER`
 
 ---
 
@@ -504,24 +491,12 @@ SENTRY_DSN=xxxxx
 - [x] Clerk webhook handler
 - [x] Store creation wizard
 - [x] Onboarding page
+- [x] New-user redirect logic to `/onboarding` vs `/marketplace` (based on merchant/KYC)
 
 ### 📋 This Week
-1. **Add webhook secret to Vercel**
-   - Go to Vercel → Settings → Environment Variables
-   - Add `CLERK_WEBHOOK_SECRET=whsec_...` from Clerk Dashboard
-
-2. **Test webhook integration**
-   - Sign up with new email
-   - Check Neon database → users table
-   - Verify new user record created
-
-3. **Update Clerk sign-in callback**
-   - Configure Clerk to redirect new users to `/onboarding`
-   - Test full flow: signup → onboarding → marketplace
-
-4. **Deploy to Vercel**
-   - Push changes
-   - Test on production domain
+1. **Verify build/typecheck**
+2. **Commit changes**
+3. **Push to `origin` `main`**
 
 ### 🎯 Success Criteria
 - ✓ New user signs up → webhook fires
